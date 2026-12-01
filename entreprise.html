@@ -1290,6 +1290,8 @@ app-balance-analytique :is(.page-title,.page-subtitle){position:absolute!importa
 <div class="ig-f ig-s4"><label class="ig-l">Monnaie de reporting 3 (M3)</label><select class="form-input ig-in" data-mon="m3"></select></div>
 </div>
 <span data-mon-msg role="status" style="display:block;margin-top:6px;font-size:12px;color:#B63132;min-height:16px"></span>
+<div class="ig-g"><div class="ig-f" style="grid-column:1/-1"><span class="ig-l" id="ig-gcours-l">Gestion des cours</span>
+<div class="ig-procs" role="radiogroup" aria-labelledby="ig-gcours-l"><label class="ig-pr"><input type="radio" name="ig-gcours" value="jour" data-ig-gcours style="width:16px;height:16px;accent-color:#2E427B;margin:0"> Taux journalier</label><label class="ig-pr"><input type="radio" name="ig-gcours" value="site" data-ig-gcours style="width:16px;height:16px;accent-color:#2E427B;margin:0"> Par site</label><label class="ig-pr"><input type="radio" name="ig-gcours" value="regroupement" data-ig-gcours style="width:16px;height:16px;accent-color:#2E427B;margin:0"> Par plan de regroupement</label></div></div></div>
 </div>
 <div class="ig-sec"><span class="ig-t">Procédures financières</span><div class="ig-g">
 <div class="ig-f" style="grid-column:1/-1"><label class="ig-l">Procédures financières activées</label>
@@ -1305,6 +1307,9 @@ app-balance-analytique :is(.page-title,.page-subtitle){position:absolute!importa
 <script>(function(){var b=document.querySelector("[data-ig-gestiondp]");if(!b)return;var l=document.querySelector("[data-ig-gestiondp-l]");window.ENTITE_OPTIONS=window.ENTITE_OPTIONS||{checklistCloture:true};try{var sv=localStorage.getItem("softcompta.gestionDP");window.ENTITE_OPTIONS.gestionDP=sv==="1";}catch(e){window.ENTITE_OPTIONS.gestionDP=false;}
 function maj(){var a=!!window.ENTITE_OPTIONS.gestionDP;document.documentElement.classList.toggle("sans-dp",!a);if(!a&&location.hash==="#dp")location.hash="#entite";b.checked=a;l.textContent=a?"Activée : le champ DP est proposé dans la saisie des écritures et les états.":"Désactivée : le champ DP n'apparaît pas dans la saisie des écritures.";}
 b.addEventListener("change",function(){window.ENTITE_OPTIONS.gestionDP=b.checked;try{localStorage.setItem("softcompta.gestionDP",window.ENTITE_OPTIONS.gestionDP?"1":"0");}catch(e){}maj();window.dispatchEvent(new Event("entite-options-changed"));});maj();})();</script>
+<script>(function(){var R=[].slice.call(document.querySelectorAll("[data-ig-gcours]"));if(!R.length)return;var LS="softcompta.gestionCours",v="jour";
+window.ENTITE_OPTIONS=window.ENTITE_OPTIONS||{checklistCloture:true};try{var sv=localStorage.getItem(LS);if(sv==="site"||sv==="regroupement")v=sv;}catch(e){}window.ENTITE_OPTIONS.gestionCours=v;
+R.forEach(function(r){r.checked=r.value===v;r.addEventListener("change",function(){if(!r.checked)return;window.ENTITE_OPTIONS.gestionCours=r.value;try{localStorage.setItem(LS,r.value);}catch(e){}window.dispatchEvent(new Event("entite-options-changed"));});});})();</script>
 <style>.ig-procs{display:flex;flex-wrap:wrap;gap:10px 28px;padding:6px 0}.ig-pr{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#0B1332;cursor:pointer}
 html.sans-proc-IDA [data-proc="IDA"]{display:none!important}html.sans-proc-FIDA [data-proc="FIDA"]{display:none!important}html.sans-proc-FID [data-proc="FID"]{display:none!important}html.sans-proc-FED [data-proc="FED"]{display:none!important}html.sans-proc-FM [data-proc="FM"]{display:none!important}html.sans-proc-BAD [data-proc="BAD"]{display:none!important}html.sans-proc-GAVI [data-proc="GAVI"]{display:none!important}</style>
 <script>(function(){var cs=[].slice.call(document.querySelectorAll("[data-ig-proc]"));if(!cs.length)return;var L=["IDA","FIDA","FID","FED","FM","BAD","GAVI"];window.ENTITE_OPTIONS=window.ENTITE_OPTIONS||{checklistCloture:true};
@@ -2657,7 +2662,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   Écran « Modèles d'écriture » (Comptabilité générale › Modèles d'écriture) — onglets Saisie / Liste. La saisie reprend celle de la saisie d'écritures :
   en-tête du modèle (code, libellé, journal), panneau de ligne (compte, tiers, axes analytiques, libellé, montant, sens) et tableau des lignes du modèle.
   Trois options par ligne : Montant variable, Tiers variable, Analytique variable (coché = renseigné lors de la génération de l'écriture ; décoché = valeur fixe imposée).
-  Règles : seuls les comptes du dernier niveau sont proposés ; le tiers n'est ouvert que pour un compte collectif ; les axes analytiques ne sont ouverts que pour les plans
+  Règles : seuls les codes du dernier niveau sont proposés, pour le plan comptable comme pour les plans analytiques ; le tiers n'est ouvert que pour un compte collectif ; les axes analytiques ne sont ouverts que pour les plans
   ouverts par la racine des comptes (puis axes cochés au dernier niveau), sinon grisés. Modèles partagés avec la saisie via window.MODELES_ECRITURE (D, C, libD, libC… dérivés des lignes).
   Préfixe me- / data-me. Ne pas nommer de fonction « $ » (build.cjs).
 -->
@@ -2706,8 +2711,8 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
             <span class="me-er c12" data-er="ligne"></span>
           </div>
           <div class="me-bt">
-            <button type="button" data-me-lx title="Annuler la saisie de la ligne" aria-label="Annuler la ligne">✕</button><button type="button" class="p" data-me-la title="Ajouter la ligne au modèle" aria-label="Ajouter la ligne">＋</button><button type="button" data-me-lm title="Modifier la ligne sélectionnée" aria-label="Modifier la ligne">✎</button>
-            <button type="button" data-me-lc title="Dupliquer la ligne sélectionnée" aria-label="Dupliquer la ligne">⧉</button><button type="button" data-me-ld title="Supprimer la ligne sélectionnée" aria-label="Supprimer la ligne">🗑</button><button type="button" class="p" data-me-ls title="Enregistrer le modèle" aria-label="Enregistrer le modèle">💾</button>
+            <button type="button" data-me-lx title="Annuler la saisie de la ligne" aria-label="Annuler la ligne">✕</button><button type="button" class="p" data-me-la title="Ajouter une ligne : activer les champs de saisie" aria-label="Ajouter une ligne">＋</button><button type="button" data-me-lm title="Modifier la ligne sélectionnée" aria-label="Modifier la ligne">✎</button>
+            <button type="button" data-me-lc title="Dupliquer la ligne sélectionnée" aria-label="Dupliquer la ligne">⧉</button><button type="button" data-me-ld title="Supprimer la ligne sélectionnée" aria-label="Supprimer la ligne">🗑</button><button type="button" class="p" data-me-ls title="Enregistrer la ligne" aria-label="Enregistrer la ligne">💾</button>
           </div>
         </div>
         <div style="overflow:auto;margin-top:12px"><table class="bp-tb me-tb" data-no-tf data-no-pg style="min-width:1000px"><thead data-me-th></thead><tbody data-me-rows></tbody></table></div>
@@ -2732,6 +2737,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     { code: 'REGL-FOURN', libelle: 'Règlement d’un fournisseur par la banque', journal: '01IDMGA', D: '401100', C: '512102', libD: 'Règlement fournisseur', libC: 'Règlement fournisseur', tiers: 'D' }
   ];
   var M = window.MODELES_ECRITURE, sel = -1, mode = 'consultation', draft = null, ligSel = -1;
+  var ligEtat = '';   // saisie de ligne : '' (champs inactifs) | 'ajout' (nouvelle ligne, par « ＋ ») | 'modif' (ligne choisie, par « ✎ »)
   // modèles historiques (deux comptes) → lignes
   M.forEach(function (m) {
     if (m.lignes) return;
@@ -2745,6 +2751,11 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   function comptes() {
     var l = ((window.ECRITURES_REF && window.ECRITURES_REF.comptes) || []).slice().sort(function (a, b) { return a.code < b.code ? -1 : 1; }), pere = {};
     (window.PLAN_COMPTABLE || []).forEach(function (x) { if (x.parent) pere[x.parent] = 1; });
+    // plan comptable : profondeur du dernier niveau configuré (Configuration des plans), comme en saisie d'écritures
+    var cfg = (window.PLANS_CFG || []).filter(function (x) { return x.code === 'PC'; })[0], niv = cfg && cfg.niveaux ? cfg.niveaux.length : 0, par = {};
+    (window.PLAN_COMPTABLE || []).forEach(function (x) { par[x.code] = x; });
+    function prof(c) { var d = 0, g = 0; while (c && par[c] && g++ < 30) { d++; c = par[c].parent; } return d; }
+    if (niv && (window.PLAN_COMPTABLE || []).length) l = l.filter(function (c) { return par[c.code] && prof(c.code) === niv; });
     return l.filter(function (c, i) { var n = l[i + 1]; return !pere[c.code] && !(n && n.code !== c.code && String(n.code).indexOf(String(c.code)) === 0); });   // dernier niveau
   }
   function cptObj(c) { return ((window.ECRITURES_REF && window.ECRITURES_REF.comptes) || []).filter(function (x) { return x.code === c; })[0]; }
@@ -2755,9 +2766,18 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     if (!ro || (r && (r.comp || []).indexOf('sans') >= 0)) return [];
     var o = act.filter(function (p) { return ro.plans && ro.plans[p]; }); if (r && r.ana && r.ana.length) o = o.filter(function (p) { return r.ana.indexOf(p) >= 0; }); return o;
   }
+  // plan analytique : codes actifs du dernier niveau seulement — sans sous-code (lien parent ou préfixe) ; plan financier : niveau le plus fin configuré, comme en saisie
+  function dernierNiveau(plan, L) {
+    var rows = (L && L.rows) || [], pere = {}, codes = {}, prefixe = {};
+    rows.forEach(function (x) { codes[String(x.code)] = 1; if (x.parent) pere[String(x.parent)] = 1; });
+    Object.keys(codes).forEach(function (k) { for (var n = 1; n < k.length; n++) { var p = k.slice(0, n); if (codes[p]) prefixe[p] = 1; } });
+    var actifs = rows.filter(function (x) { return x.actif !== false; });
+    if (plan === 'PLAN3' && L && L.niveau) { var cfg = (window.PLANS_CFG || []).filter(function (x) { return x.code === plan; })[0], n = cfg && cfg.niveaux ? cfg.niveaux.length : 2; return actifs.filter(function (x) { return L.niveau(x.code) === n; }); }
+    return actifs.filter(function (x) { return !pere[String(x.code)] && !prefixe[String(x.code)]; });
+  }
   function plansAna() {
     var act = window.PLANS_ACTIFS ? window.PLANS_ACTIFS() : [], cfg = window.PLANS_CFG || [], out = [];
-    for (var k = 1; k <= 10; k++) { var code = 'PLAN' + k; if (act.indexOf(code) < 0) continue; var c = cfg.filter(function (p) { return p.code === code; })[0] || {}, Lg = window.PLANS_LIGNES && window.PLANS_LIGNES[code], rows = Lg && Lg.rows ? Lg.rows.filter(function (x) { return x.actif !== false; }) : [];
+    for (var k = 1; k <= 10; k++) { var code = 'PLAN' + k; if (act.indexOf(code) < 0) continue; var c = cfg.filter(function (p) { return p.code === code; })[0] || {}, Lg = window.PLANS_LIGNES && window.PLANS_LIGNES[code], rows = dernierNiveau(code, Lg);
       out.push({ key: 'p' + k, code: code, abrev: c.abrev || ('P' + k), lib: (c.abrev ? c.abrev + ' — ' : '') + (c.libelle || 'Plan ' + k), val: rows.slice(0, 500).map(function (x) { return [String(x.code), x.code + ' — ' + (x.libelle || '')]; }) }); }
     return out;
   }
@@ -2779,15 +2799,16 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     majLigne(l);
   }
   function majLigne(l) {
-    var ed = mode !== 'consultation', c = L('compte').value, co = cptObj(c), col = !!(co && co.collectif), tv = L('tiersVar').checked, av = L('anaVar').checked, ouv = axesOuverts(c), P = plansEtRegr(), cur = l ? (l.tiers || '') : L('tiers').value;
+    var ed = mode !== 'consultation', actif = ed && ligEtat !== '', c = L('compte').value, co = cptObj(c), col = !!(co && co.collectif), tv = L('tiersVar').checked, av = L('anaVar').checked, ouv = axesOuverts(c), P = plansEtRegr(), cur = l ? (l.tiers || '') : L('tiers').value;
     var cs = L('tiers'); cs.innerHTML = opts(col ? tiersListe(c) : [], cur, col ? '— Choisir —' : 'Non applicable'); cs.value = col ? cur : '';
-    cs.disabled = !ed || !col || tv; L('tiersVar').disabled = !ed || !col; if (!col) L('tiersVar').checked = false;
+    cs.disabled = !actif || !col || tv; L('tiersVar').disabled = !actif || !col; if (!col) L('tiersVar').checked = false;
     var A = q('[data-me-axes]'), vals = (l && l.ana) || {}; if (!l) qa('[data-ap]').forEach(function (e) { if (e.value) vals[e.getAttribute('data-ap')] = e.value; });
-    A.innerHTML = P.map(function (p) { var ok = ouv.indexOf(p.code) >= 0; return '<label class="bp-champ c3 me-ax' + (ok ? '' : ' off') + '" title="' + (ok ? '' : (c ? 'Imputation analytique non requise pour ce compte' : 'Choisissez d’abord le compte')) + '"><span>' + esc(p.abrev) + '</span><select class="bp-sel" data-ap="' + p.key + '"' + (ed && ok && !av ? '' : ' disabled') + ' data-combo data-combo-cols="Code|Libellé">' + opts(p.val, ok ? vals[p.key] : '', ok ? 'Sélectionner une affectation' : '—') + '</select></label>'; }).join('');
-    L('anaVar').disabled = !ed || !ouv.length; if (!ouv.length) L('anaVar').checked = true;
-    var mvv = L('montantVar').checked; q('[data-me-mlbl]').textContent = mvv ? 'Pourcentage (%)' : 'Montant'; L('montant').placeholder = mvv ? '0' : '0,00'; L('montant').max = mvv ? 100 : ''; L('montant').disabled = !ed;
-    qa('[data-l=compte],[data-l=sens],[data-l=libelle],[data-l=montantVar]').forEach(function (e) { e.disabled = !ed; });
-    [['[data-me-lx]', ed], ['[data-me-la]', ed], ['[data-me-lm]', ed && ligSel >= 0], ['[data-me-lc]', ed && ligSel >= 0], ['[data-me-ld]', ed && ligSel >= 0], ['[data-me-ls]', ed]].forEach(function (b) { q(b[0]).disabled = !b[1]; });
+    A.innerHTML = P.map(function (p) { var ok = ouv.indexOf(p.code) >= 0; return '<label class="bp-champ c3 me-ax' + (ok ? '' : ' off') + '" title="' + (ok ? '' : (c ? 'Imputation analytique non requise pour ce compte' : 'Choisissez d’abord le compte')) + '"><span>' + esc(p.abrev) + '</span><select class="bp-sel" data-ap="' + p.key + '"' + (actif && ok && !av ? '' : ' disabled') + ' data-combo data-combo-cols="Code|Libellé">' + opts(p.val, ok ? vals[p.key] : '', ok ? 'Sélectionner une affectation' : '—') + '</select></label>'; }).join('');
+    L('anaVar').disabled = !actif || !ouv.length; if (!ouv.length) L('anaVar').checked = true;
+    var mvv = L('montantVar').checked; q('[data-me-mlbl]').textContent = mvv ? 'Pourcentage (%)' : 'Montant'; L('montant').placeholder = mvv ? '0' : '0,00'; L('montant').max = mvv ? 100 : ''; L('montant').disabled = !actif;
+    qa('[data-l=compte],[data-l=sens],[data-l=libelle],[data-l=montantVar]').forEach(function (e) { e.disabled = !actif; });
+    var choisie = ed && !actif && ligSel >= 0;
+    [['[data-me-lx]', actif || (ed && ligSel >= 0)], ['[data-me-la]', ed && !actif], ['[data-me-lm]', choisie], ['[data-me-lc]', choisie], ['[data-me-ld]', choisie], ['[data-me-ls]', actif]].forEach(function (b) { q(b[0]).disabled = !b[1]; });
   }
   function lireLigne() {
     var l = { sens: (qa('[data-l=sens]').filter(function (r) { return r.checked; })[0] || {}).value || 'D', compte: L('compte').value, libelle: L('libelle').value.trim(), montantVar: L('montantVar').checked, montant: L('montantVar').checked ? '' : parseFloat(L('montant').value), pct: L('montantVar').checked ? parseFloat(L('montant').value) : '', tiersVar: L('tiersVar').checked, tiers: L('tiersVar').checked ? '' : L('tiers').value, anaVar: L('anaVar').checked, ana: {} };
@@ -2796,6 +2817,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   }
   function validerLigne(l) {
     if (!l.compte) return 'Choisissez le compte.';
+    if ((cptObj(l.compte) || {}).collectif && !l.tiersVar && !l.tiers) return 'Choisissez le tiers, ou cochez « Tiers variable ».';
     if (l.montantVar && !(l.pct > 0 && l.pct <= 100)) return 'Montant variable : saisissez le pourcentage de la ligne (entre 0 et 100).';
     if (!l.montantVar && !(l.montant > 0)) return 'Saisissez le montant fixe, ou cochez « Montant variable ».';
     return '';
@@ -2810,7 +2832,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     q('[data-me-rows]').innerHTML = D.length ? D.map(function (l, i) {
       var m = l.montantVar ? (l.pct || 0) + ' %' : nombre(l.montant); if (l.montantVar) { nv++; if (l.sens === 'D') pd += l.pct || 0; else pc += l.pct || 0; } else { nf++; if (l.sens === 'D') td += l.montant; else tc += l.montant; }
       return '<tr data-i="' + i + '"' + (i === ligSel ? ' class="sel"' : '') + '><td class="m">' + esc(l.compte) + (libCpt(l.compte) ? ' <span class="me-v" style="font-style:normal">' + esc(libCpt(l.compte)) + '</span>' : '') + '</td><td>' + tiersTxt(l) + '</td>' + P.map(function (p) { return '<td>' + anaTxt(l, p.key) + '</td>'; }).join('') + '<td>' + esc(l.libelle) + '</td><td class="m" style="text-align:right">' + (l.sens === 'D' ? m : '—') + '</td><td class="m" style="text-align:right">' + (l.sens === 'C' ? m : '—') + '</td></tr>';
-    }).join('') : '<tr><td colspan="' + (5 + P.length) + '" style="color:#5B606D">Aucune ligne : renseignez le panneau ci-dessus puis « ＋ ».</td></tr>';
+    }).join('') : '<tr><td colspan="' + (5 + P.length) + '" style="color:#5B606D">Aucune ligne : « ＋ » pour saisir une ligne, puis « 💾 » pour l’enregistrer.</td></tr>';
     var tx = []; if (nv) { var okp = Math.abs(pd - 100) < 0.005 && Math.abs(pc - 100) < 0.005; tx.push('Total débit <b>' + pd + ' %</b> — Total crédit <b>' + pc + ' %</b> (montant variable : chaque côté doit totaliser 100 %)' + (okp ? '' : ' — <span style="color:#B63132">à ajuster</span>')); }
     if (nf) tx.push('Montants fixes : total débit <b>' + nombre(td) + '</b> — total crédit <b>' + nombre(tc) + '</b>' + (Math.abs(td - tc) > 0.005 ? ' — <span style="color:#B63132">Écart ' + nombre(Math.abs(td - tc)) + '</span>' : ''));
     q('[data-me-tot]').innerHTML = tx.join('<br>');
@@ -2829,7 +2851,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   // ---------- formulaire ----------
   function clone(m) { return JSON.parse(JSON.stringify(m)); }
   function form(m) {
-    draft = m ? clone(m) : { code: '', libelle: '', journal: '', lignes: [] }; ligSel = -1;
+    draft = m ? clone(m) : { code: '', libelle: '', journal: '', lignes: [] }; ligSel = -1; ligEtat = '';
     var J = (window.ECRITURES_REF && window.ECRITURES_REF.journaux) || [];
     f('journal').innerHTML = '<option value="">— Aucun —</option>' + J.map(function (j) { return '<option value="' + esc(j.code) + '">' + esc(j.code + (j.label ? ' — ' + j.label : '')) + '</option>'; }).join('') + (draft.journal && !J.some(function (j) { return j.code === draft.journal; }) ? '<option value="' + esc(draft.journal) + '">' + esc(draft.journal) + '</option>' : '');
     f('code').value = draft.code; f('libelle').value = draft.libelle; f('journal').value = draft.journal || '';
@@ -2850,23 +2872,30 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   q('[data-me-lp]').addEventListener('change', function (e) {
     var k = e.target.getAttribute('data-l'); if (k === 'compte') { L('tiersVar').checked = false; L('anaVar').checked = true; majLigne(lireTemp(true)); } else if (k === 'montantVar') { L('montant').value = ''; majLigne(lireTemp(false)); } else if (k === 'tiersVar' || k === 'anaVar') majLigne(lireTemp(false));
   });
-  q('[data-me-rows]').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-i]'); if (!tr || mode === 'consultation') return; ligSel = +tr.getAttribute('data-i'); ligneForm(draft.lignes[ligSel]); lignes(); });
-  q('[data-me-la]').addEventListener('click', function () {
-    var l = lireLigne(), m = validerLigne(l); err('ligne', m); if (m) return;
-    draft.lignes.push(l); ligSel = -1; ligneForm(null); lignes();
+  q('[data-me-rows]').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-i]'); if (!tr || mode === 'consultation') return; ligSel = +tr.getAttribute('data-i'); ligEtat = ''; err('ligne', ''); ligneForm(draft.lignes[ligSel]); lignes(); });
+  // fin de la saisie en cours : champs vidés et inactifs
+  function fermerLigne() { ligSel = -1; ligEtat = ''; err('ligne', ''); ligneForm(null); lignes(); }
+  q('[data-me-la]').addEventListener('click', function () {   // nouvelle ligne : les champs s'activent, rien n'est encore enregistré
+    ligSel = -1; ligEtat = 'ajout'; err('ligne', ''); ligneForm(null); lignes();
+    var b = L('compte').closest('label').querySelector('button'); (b || L('compte')).focus();
   });
-  q('[data-me-lm]').addEventListener('click', function () {
-    if (ligSel < 0) return; var l = lireLigne(), m = validerLigne(l); err('ligne', m); if (m) return;
-    draft.lignes[ligSel] = l; ligSel = -1; ligneForm(null); lignes(); toast('Ligne modifiée.');
+  q('[data-me-lm]').addEventListener('click', function () {   // ligne choisie : les champs s'activent pour la modifier
+    if (ligSel < 0) return; ligEtat = 'modif'; err('ligne', ''); ligneForm(draft.lignes[ligSel]);
   });
-  q('[data-me-lc]').addEventListener('click', function () { if (ligSel < 0) return; draft.lignes.splice(ligSel + 1, 0, clone(draft.lignes[ligSel])); ligSel = -1; ligneForm(null); lignes(); });
-  q('[data-me-ls]').addEventListener('click', function () { if (mode !== 'consultation') enregistrer(); });
-  q('[data-me-lx]').addEventListener('click', function () { ligSel = -1; ligneForm(null); err('ligne', ''); lignes(); });
-  q('[data-me-ld]').addEventListener('click', function () { if (ligSel < 0) return; draft.lignes.splice(ligSel, 1); ligSel = -1; ligneForm(null); lignes(); });
+  q('[data-me-ls]').addEventListener('click', function () {   // enregistre la ligne en cours dans le modèle (le modèle s'enregistre par « Enregistrer »)
+    if (!ligEtat) return; var l = lireLigne(), m = validerLigne(l); err('ligne', m); if (m) return;
+    var modif = ligEtat === 'modif' && ligSel >= 0;
+    if (modif) draft.lignes[ligSel] = l; else draft.lignes.push(l);
+    fermerLigne(); toast(modif ? 'Ligne modifiée.' : 'Ligne enregistrée.');
+  });
+  q('[data-me-lc]').addEventListener('click', function () { if (ligSel < 0) return; draft.lignes.splice(ligSel + 1, 0, clone(draft.lignes[ligSel])); fermerLigne(); });
+  q('[data-me-lx]').addEventListener('click', fermerLigne);
+  q('[data-me-ld]').addEventListener('click', function () { if (ligSel < 0) return; draft.lignes.splice(ligSel, 1); fermerLigne(); });
 
   function enregistrer() {
     var c = f('code').value.trim().toUpperCase(), l = f('libelle').value.trim(), ok = true, cur = mode === 'edition' ? sel : -1;
     ['code', 'libelle', 'ligne'].forEach(function (k) { err(k); });
+    if (ligEtat && L('compte').value) { err('ligne', 'Une ligne est en cours de saisie : enregistrez-la (💾) ou annulez-la (✕) avant d’enregistrer le modèle.'); return; }
     if (!c) { err('code', 'Le code est obligatoire.'); ok = false; } else if (M.some(function (x, i) { return x.code === c && i !== cur; })) { err('code', 'Ce code existe déjà.'); ok = false; }
     if (!l) { err('libelle', 'Le libellé est obligatoire.'); ok = false; }
     var D = draft.lignes; if (D.length < 2 || !D.some(function (x) { return x.sens === 'D'; }) || !D.some(function (x) { return x.sens === 'C'; })) { err('ligne', 'Le modèle doit comporter au moins une ligne au débit et une ligne au crédit.'); ok = false; }
@@ -2894,7 +2923,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     if (b.hasAttribute('data-me-annuler')) { mode = 'consultation'; form(sel >= 0 ? M[sel] : null); onglet('liste'); return; }
     if (b.hasAttribute('data-me-imprimer')) window.print();
   });
-  ['plans-changed', 'plans-actifs'].forEach(function (ev) { window.addEventListener(ev, function () { if (draft) { ligneForm(null); lignes(); } }); });
+  ['plans-changed', 'plans-actifs'].forEach(function (ev) { window.addEventListener(ev, function () { if (draft) { ligSel = -1; ligEtat = ''; ligneForm(null); lignes(); } }); });
   window.addEventListener('load', function () { form(sel >= 0 ? M[sel] : null); });
   liste(); form(null); onglet('liste');
 })();
@@ -4035,6 +4064,8 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   Cours cloisonnés par monnaie (sélecteur en tête ; import limité à la monnaie choisie). Unique par devise et par date. Monnaie locale lue dans Informations générales
   (défaut MGA). Import Excel : colonnes Devise, Date, Parité. Données partagées : window.COURS = [ { devise, date, parite } ] et
   window.COURS_API.taux(devise, date) (dernier cours à la date ou avant), copie dans localStorage softcompta.cours. Préfixe crs / data-crs.
+  Gestion des cours (Administration de l'entité › Personnalisation) : en « taux journalier » l'écran est inchangé ; « par site » ajoute un champ Site, « par plan de
+  regroupement » un champ Regroupement. Ces cours sont tenus à part (window.COURS_LOCAUX, softcompta.coursLocaux) : unicité par devise, date et site ou élément.
   S'appuie sur les styles bp-*. Ne pas nommer de fonction « $ » (build.cjs).
 -->
 <style>
@@ -4051,6 +4082,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
 [data-crs] .crs-help{display:block;margin-top:2px;font-size:12px;color:#5B606D}
 [data-crs] .crs-ok{font-size:12px;color:#2E427B;margin-left:8px}
 [data-crs] tbody tr{cursor:pointer}[data-crs] tbody tr.crs-sel td{background:#E3EBFE}
+[data-crs] th[hidden],[data-crs] td[hidden],[data-crs] label[hidden]{display:none!important}
 [data-crs] td.r,[data-crs] th.r{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 
@@ -4067,7 +4099,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     <span class="crs-ok" data-crs-msg role="status"></span>
   </div>
 
-  <div class="crs-mon"><label class="bp-champ"><span>Monnaie</span><select class="bp-sel" data-crs-mon aria-label="Monnaie des cours"></select></label><span class="crs-mn">Les cours sont cloisonnés par monnaie.</span></div>
+  <div class="crs-mon"><label class="bp-champ"><span>Monnaie</span><select class="bp-sel" data-crs-mon aria-label="Monnaie des cours"></select></label><span class="crs-mn">Les cours sont cloisonnés par monnaie.<span data-crs-mode></span></span></div>
 
   <div class="bp-tabs" role="tablist">
     <button type="button" role="tab" data-crs-tab="saisie">Saisie</button>
@@ -4079,7 +4111,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
       <h2>Cours des monnaies <small>Double-clic ou « Modifier » pour ouvrir la ligne en saisie</small></h2>
       <div style="overflow:auto;max-height:560px">
         <table class="bp-tb" style="min-width:700px"><thead>
-          <tr><th>Code monnaie</th><th>Libellé</th><th class="c">Date</th><th class="r" data-crs-thp>Parité</th><th class="r" data-crs-thc>Contrevaleur</th></tr>
+          <tr><th>Code monnaie</th><th>Libellé</th><th data-crs-thx hidden>Site</th><th class="c">Date</th><th class="r" data-crs-thp>Parité</th><th class="r" data-crs-thc>Contrevaleur</th></tr>
         </thead><tbody data-crs-lignes></tbody></table>
       </div>
       <div class="bp-vide" data-crs-vide hidden>Aucun cours pour cette monnaie : utilisez « Ajouter » ou « Importer ».</div>
@@ -4089,6 +4121,7 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
       <form class="crs-f" data-crs-form onsubmit="return false" novalidate>
         <div class="crs-b">
           <label class="bp-champ"><span>Code monnaie (devise) <b>*</b></span><select class="bp-sel" data-f="devise"></select><span class="crs-er" data-er="devise"></span></label>
+          <label class="bp-champ" data-crs-x hidden><span data-crs-lx>Site <b>*</b></span><select class="bp-sel" data-f="x"></select><span class="crs-er" data-er="x"></span></label>
           <label class="bp-champ"><span>Date <b>*</b></span><input class="bp-in" data-f="date" type="date"><span class="crs-er" data-er="date"></span></label>
           <label class="bp-champ"><span>Monnaie locale</span><input class="bp-in" data-f="locale" readonly></label>
           <label class="bp-champ"><span data-crs-lp>Parité <b>*</b></span><input class="bp-in" data-f="parite" type="number" min="0" step="any" inputmode="decimal"><span class="crs-er" data-er="parite"></span></label>
@@ -4112,6 +4145,25 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     { devise: 'EUR', date: '2026-10-01', parite: 4720 }, { devise: 'EUR', date: '2026-10-29', parite: 4755 }, { devise: 'MUR', date: '2026-10-01', parite: 96.5 }
   ];
   try { var sv = JSON.parse(localStorage.getItem(CLE) || 'null'); if (Array.isArray(sv)) data = sv; } catch (e) {}
+  var CLE_L = 'softcompta.coursLocaux', locaux = [], modeAff = '';
+  try { var sl = JSON.parse(localStorage.getItem(CLE_L) || 'null'); if (Array.isArray(sl)) locaux = sl; } catch (e) {}
+  function gestion() { var m = (window.ENTITE_OPTIONS || {}).gestionCours; return m === 'site' || m === 'regroupement' ? m : 'jour'; }
+  function cleX() { var m = gestion(); return m === 'site' ? 'site' : m === 'regroupement' ? 'regr' : ''; }
+  function src() { return cleX() ? locaux : data; }   // cours journaliers, ou cours par site / par élément de regroupement
+  function nomX() { return gestion() === 'site' ? 'Site' : 'Regroupement'; }
+  function choixX() {
+    if (gestion() === 'site') return ((window.ECRITURES_REF || {}).sites || []).map(function (s) { return [String(s.code), s.label || '']; });
+    var g = window.REGROUPEMENT && window.REGROUPEMENT(); return ((g && g.elements) || []).map(function (e) { return [String(e.code), e.libelle || '']; });
+  }
+  function libX(c) { var x = choixX().filter(function (y) { return y[0] === c; })[0]; return c + (x && x[1] ? ' — ' + x[1] : ''); }
+  function majMode() {
+    var m = gestion(), k = cleX();
+    if (m !== modeAff) { modeAff = m; sel = -1; edit = -1; onglet('liste'); }
+    var th = q('[data-crs-thx]'); th.hidden = !k; if (k && th.firstChild && th.firstChild.nodeType === 3) th.firstChild.nodeValue = nomX();
+    q('[data-crs-x]').hidden = !k; q('[data-crs-lx]').innerHTML = nomX() + ' <b>*</b>';
+    q('[data-crs-mode]').textContent = !k ? '' : m === 'site' ? ' Gestion des cours par site.' : choixX().length ? ' Gestion des cours par plan de regroupement.' : ' Gestion des cours par plan de regroupement : aucun plan de regroupement n’est activé (Administration de l’entité › Analytique).';
+    lister();
+  }
   function locale() {
     var l = 'MGA'; [].slice.call(document.querySelectorAll('.ig-f')).forEach(function (x) { var a = x.querySelector('.ig-l'), s = x.querySelector('select'); if (a && s && a.textContent.trim() === 'Monnaie locale' && s.value) l = s.value; });
     return l;
@@ -4123,10 +4175,18 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   function msg(t) { q('[data-crs-msg]').textContent = t || ''; }
   function effacer() { qa('.crs-er').forEach(function (e) { e.classList.remove('show'); e.textContent = ''; }); qa('.err').forEach(function (e) { e.classList.remove('err'); }); }
   function err(n, m) { var e = q('[data-er="' + n + '"]'); if (e) { e.textContent = m; e.classList.add('show'); } f(n).classList.add('err'); }
+  // dernier cours en vigueur à la date : celui du site ou de l'élément de regroupement (contexte { site, regr }) selon la gestion des cours, sinon le cours journalier
+  function coursPour(devise, d, ctx) {
+    function dernier(L, k, v) { var r = null; L.forEach(function (x) { if (x.devise === devise && (!k || x[k] === v) && (!d || x.date <= d) && (!r || x.date > r.date)) r = x; }); return r; }
+    var k = cleX(), v = k && ctx ? ctx[k] : '', r = v ? dernier(locaux, k, v) : null;
+    if (r) return { parite: r.parite, date: r.date, origine: k, code: v };
+    r = dernier(data); return r ? { parite: r.parite, date: r.date, origine: '', code: '' } : null;
+  }
   function publier() {
     window.COURS = data;
-    window.COURS_API = { taux: function (devise, d) { var r = null; data.forEach(function (x) { if (x.devise === devise && (!d || x.date <= d) && (!r || x.date > r.date)) r = x; }); return r ? r.parite : null; } };
-    try { localStorage.setItem(CLE, JSON.stringify(data)); } catch (e) {}
+    window.COURS_API = { pour: coursPour, taux: function (devise, d, ctx) { var r = coursPour(devise, d, ctx); return r ? r.parite : null; } };
+    window.COURS_LOCAUX = locaux;
+    try { localStorage.setItem(CLE, JSON.stringify(data)); localStorage.setItem(CLE_L, JSON.stringify(locaux)); } catch (e) {}
     window.dispatchEvent(new Event('cours-changed'));
   }
   function eq6(v) { return Number(v.toPrecision(8)); }
@@ -4154,6 +4214,10 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     remplir(); effacer(); f('locale').value = locale();
     f('devise').value = mon; f('devise').disabled = true; f('date').value = r ? r.date : aujourdhui(); f('parite').value = r ? r.parite : '';
     f('contre').value = r && r.parite > 0 ? eq6(1 / r.parite) : '';
+    var k = cleX(), x = f('x'), vx = r && k ? r[k] : '';
+    x.innerHTML = '<option value="">— Sélectionner —</option>' + (k ? choixX().map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(c[0] + (c[1] ? ' — ' + c[1] : '')) + '</option>'; }).join('') : '');
+    if (vx && !x.querySelector('option[value="' + vx + '"]')) x.insertAdjacentHTML('beforeend', '<option value="' + esc(vx) + '">' + esc(vx) + '</option>');
+    x.value = vx || ''; if (x.__combo && x.__combo.maj) x.__combo.maj();
     var s = f('devise'); if (s.__combo && s.__combo.maj) s.__combo.maj(); equiv();
   }
   function onglet(n) {
@@ -4165,23 +4229,24 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   function lister() {
     if (!mon || !q('[data-crs-mon]').options.length) remplirMon();
     var h = '', n = 0;
-    data.forEach(function (r, i) {
-      if (r.devise !== mon) return; n++;
-      var cel = [r.devise, libDev(r.devise), date(r.date), nb(r.parite), r.parite > 0 ? eq6(1 / r.parite).toLocaleString('fr-FR', { maximumFractionDigits: 8 }) : ''];
-      h += '<tr data-i="' + i + '"' + (i === sel ? ' class="crs-sel"' : '') + '>' + cel.map(function (c, k) { return '<td' + (k === 2 ? ' class="c"' : k >= 3 ? ' class="r"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
+    var k = cleX();
+    src().forEach(function (r, i) {
+      if (r.devise !== mon || (k && !r[k])) return; n++;
+      var cel = [r.devise, libDev(r.devise), k ? libX(r[k]) : '', date(r.date), nb(r.parite), r.parite > 0 ? eq6(1 / r.parite).toLocaleString('fr-FR', { maximumFractionDigits: 8 }) : ''];
+      h += '<tr data-i="' + i + '"' + (i === sel ? ' class="crs-sel"' : '') + '>' + cel.map(function (c, k) { return '<td' + (k === 3 ? ' class="c"' : k >= 4 ? ' class="r"' : '') + (k === 2 && !cleX() ? ' hidden' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
     });
     q('[data-crs-lignes]').innerHTML = h; q('[data-crs-vide]').hidden = n > 0; q('[data-crs-compte]').textContent = '(' + n + ')';
   }
   function ouvrir(i) {
-    if (!mon) remplirMon(); edit = i; charger(i >= 0 ? data[i] : null); onglet('saisie'); }
+    if (!mon) remplirMon(); edit = i; charger(i >= 0 ? src()[i] : null); onglet('saisie'); }
   q('[data-crs-tab="saisie"]').addEventListener('click', function () { if (q('[data-crs-pan="saisie"]').hidden) ouvrir(sel); });
   q('[data-crs-tab="liste"]').addEventListener('click', function () { onglet('liste'); lister(); });
   q('[data-crs-ajouter]').addEventListener('click', function () { msg(); ouvrir(-1); });
   q('[data-crs-modifier]').addEventListener('click', function () { if (sel < 0) { msg('Sélectionnez un cours dans la liste.'); return; } msg(); ouvrir(sel); });
   q('[data-crs-supprimer]').addEventListener('click', function () {
     if (sel < 0) { msg('Sélectionnez un cours dans la liste.'); return; }
-    if (!window.confirm('Supprimer le cours ' + data[sel].devise + ' du ' + date(data[sel].date) + ' ?')) return;
-    data.splice(sel, 1); sel = -1; publier(); lister(); msg('Cours supprimé.');
+    var c = src()[sel]; if (!window.confirm('Supprimer le cours ' + c.devise + ' du ' + date(c.date) + (cleX() ? ' (' + nomX().toLowerCase() + ' ' + c[cleX()] + ')' : '') + ' ?')) return;
+    src().splice(sel, 1); sel = -1; publier(); lister(); msg('Cours supprimé.');
   });
   q('[data-crs-annuler]').addEventListener('click', function () { msg(); onglet('liste'); lister(); });
   q('[data-crs-lignes]').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-i]'); if (!tr) return; sel = +tr.dataset.i; qa('[data-crs-lignes] tr').forEach(function (r) { r.classList.toggle('crs-sel', r === tr); }); msg(); });
@@ -4192,12 +4257,13 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
 
   q('[data-crs-enregistrer]').addEventListener('click', function () {
     effacer(); var ok = true, r = { devise: f('devise').value, date: f('date').value, parite: f('parite').value === '' ? null : Number(f('parite').value) };
+    var k = cleX(), L = src(); if (k) { r[k] = f('x').value; if (!r[k]) { err('x', gestion() === 'site' ? 'Le site est obligatoire.' : 'Le regroupement est obligatoire.'); ok = false; } }
     if (!r.devise) { err('devise', 'Le code monnaie est obligatoire.'); ok = false; }
     if (!r.date) { err('date', 'La date est obligatoire.'); ok = false; }
     if (r.parite === null || !(r.parite > 0)) { err('parite', 'La parité doit être un nombre supérieur à 0.'); ok = false; }
-    if (ok && data.some(function (x, i) { return i !== edit && x.devise === r.devise && x.date === r.date; })) { err('date', 'Un cours existe déjà pour ' + r.devise + ' à cette date.'); ok = false; }
+    if (ok && L.some(function (x, i) { return i !== edit && x.devise === r.devise && x.date === r.date && (!k || x[k] === r[k]); })) { err('date', 'Un cours existe déjà pour ' + r.devise + ' à cette date' + (k ? ' pour ' + (k === 'site' ? 'ce site' : 'ce regroupement') : '') + '.'); ok = false; }
     if (!ok) return;
-    if (edit >= 0) data[edit] = r; else { data.push(r); edit = data.length - 1; }
+    if (edit >= 0) L[edit] = r; else { L.push(r); edit = L.length - 1; }
     sel = edit; publier(); msg('Cours enregistré.'); onglet('liste'); lister();
   });
 
@@ -4215,16 +4281,24 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
       var dev = String(v['Devise']).toUpperCase(), d = parseDate(v['Date']), p = parseFloat(String(v['Parité']).replace(/[\s ]/g, '').replace(',', '.')), loc = locale(), er = [];
       if (!dev) er.push('Devise obligatoire'); else if (dev === loc) er.push('Devise « ' + dev + ' » = monnaie locale (aucun cours)'); else if (dev !== mon) er.push('Devise « ' + dev + ' » différente de la monnaie sélectionnée (' + mon + ')');
       if (!d) er.push('Date invalide ou absente (jj/mm/aaaa)'); if (!(p > 0)) er.push('Parité invalide (nombre supérieur à 0)');
-      return { cle: dev + ' · ' + (d ? d.split('-').reverse().join('/') : ''), doublon: !!(dev && d) && data.some(function (x) { return x.devise === dev && x.date === d; }), erreurs: er, data: { devise: dev, date: d, parite: p } };
+      var k = cleX(), vx = k ? String(v[nomX()] || '').trim() : '', rec = { devise: dev, date: d, parite: p };
+      if (k) { rec[k] = vx; if (!vx) er.push(nomX() + ' obligatoire'); else if (!choixX().some(function (c) { return c[0] === vx; })) er.push(nomX() + ' « ' + vx + ' » inconnu'); }
+      return { cle: dev + (k ? ' · ' + vx : '') + ' · ' + (d ? d.split('-').reverse().join('/') : ''), doublon: !!(dev && d) && src().some(function (x) { return x.devise === dev && x.date === d && (!k || x[k] === vx); }), erreurs: er, data: rec };
     },
     integrer: function (L) {
       var aj = 0, mj = 0;
-      L.forEach(function (x) { var d = x.data, ex = data.filter(function (y) { return y.devise === d.devise && y.date === d.date; })[0]; if (ex) { ex.parite = d.parite; mj++; } else { data.push({ devise: d.devise, date: d.date, parite: d.parite }); aj++; } });
+      var k = cleX(), S = src(); L.forEach(function (x) { var d = x.data, ex = S.filter(function (y) { return y.devise === d.devise && y.date === d.date && (!k || y[k] === d[k]); })[0]; if (ex) { ex.parite = d.parite; mj++; } else { S.push(Object.assign({}, d)); aj++; } });
       publier(); lister(); msg(aj + ' cours ajouté(s), ' + mj + ' mis à jour.');
     } };
-  q('[data-crs-importer]').addEventListener('click', function () { if (window.IMPORT_ASSISTANT) window.IMPORT_ASSISTANT.ouvrir(MODELE); });
+  function modeleImport() {   // en gestion par site ou par regroupement, le fichier porte une colonne de plus
+    if (!cleX()) return MODELE;
+    var ex = (choixX()[0] || [''])[0], champs = MODELE.champs.slice(); champs.splice(1, 0, { col: nomX(), oblig: true, format: gestion() === 'site' ? 'Code d’un site' : 'Code d’un élément du plan de regroupement', exemple: ex });
+    return Object.assign({}, MODELE, { champs: champs, exemples: MODELE.exemples.map(function (l) { return [l[0], ex].concat(l.slice(1)); }) });
+  }
+  q('[data-crs-importer]').addEventListener('click', function () { if (window.IMPORT_ASSISTANT) window.IMPORT_ASSISTANT.ouvrir(modeleImport()); });
   window.addEventListener('devises-changed', function () { remplirMon(); remplir(); lister(); });
-  window.addEventListener('hashchange', function () { if (location.hash === '#cours') { remplirMon(); lister(); } });
+  window.addEventListener('hashchange', function () { if (location.hash === '#cours') { remplirMon(); majMode(); } });
+  ['entite-options-changed', 'regroupement-changed', 'plans-changed', 'load'].forEach(function (ev) { window.addEventListener(ev, majMode); });
   remplirMon(); publier(); onglet('liste'); lister();
   // les devises sont publiées par l'écran Devise, parfois après celui-ci au chargement de la page
   [400, 1200, 3000].forEach(function (t) { setTimeout(function () { if (!mon) { remplirMon(); lister(); } }, t); });
@@ -11858,12 +11932,13 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   }
   // imputations analytiques d’une ligne saisie { nom d’axe : code } au format de la liste { p1…p10 } : reprises par la correction de la pièce
   function anaSaisie(axes) { var a = {}, N = (window.ECRITURES_SAISIES && window.ECRITURES_SAISIES.AXES) || []; N.forEach(function (n, i) { if (axes && axes[n]) a['p' + (i + 1)] = axes[n]; }); return a; }
+  function centreDe(pc, defaut) { return (REF().sites || []).filter(function (x) { return x.code === pc.site; })[0] || defaut; }   // centre de saisie de la pièce
   function saisies() {
     var out = [], s0 = (REF().sites || [{ code: '01', label: 'Siège' }])[0], k = 9000;
     (window.ECRITURES_PIECES || []).forEach(function (pc) {
       (pc.lignes || []).forEach(function (l) {
         var m = Number(l.montant) || 0, deb = l.sens === 'DEBIT' || l.sens === 'D' || l.sens === 'Débit';
-        out.push({ numBord: String(pc.date || '').replace(/-/g, '') + s0.code + pad(k - 8999, 4), site: s0.label || s0.code, siteCode: s0.code, exercice: String(pc.date || '').slice(0, 4), typeJournal: (JNL.filter(function (x) { return x[0] === pc.journal; })[0] || [0, 0, 'Opérations diverses'])[2], journal: pc.journal, saisiPar: 'superadmin', date: pc.date, datePiece: pc.datePiece || pc.date, piece: pc.piece, reference: pc.reference || '', facture: pc.facture || '', libelle: l.libelle || '', compte: l.compte || '', tiers: l.tiers || '', sens: deb ? 'Débit' : 'Crédit', debit: deb ? m : 0, credit: deb ? 0 : m, echeance: l.echeance || '', etape: '', mode: '', contrat: l.contrat || '', drf: '', numLettrage: '', numPrelettrage: '', numReleve: '', info1: '', info2: '', info3: '', documents: '', liens: '', epay: '', budget: l.budget || '', ligneBud: '', exerciceBudget: '', d1: l.montant1 || 0, d2: l.montant2 || 0, d3: 0, regr: l.regr || '', ventil: l.ventil || {}, ana: anaSaisie(l.axes), id: k++ });
+        out.push({ numBord: String(pc.date || '').replace(/-/g, '') + s0.code + pad(k - 8999, 4), site: centreDe(pc, s0).label || centreDe(pc, s0).code, siteCode: centreDe(pc, s0).code, exercice: String(pc.date || '').slice(0, 4), typeJournal: (JNL.filter(function (x) { return x[0] === pc.journal; })[0] || [0, 0, 'Opérations diverses'])[2], journal: pc.journal, saisiPar: 'superadmin', date: pc.date, datePiece: pc.datePiece || pc.date, piece: pc.piece, reference: pc.reference || '', facture: pc.facture || '', libelle: l.libelle || '', compte: l.compte || '', tiers: l.tiers || '', sens: deb ? 'Débit' : 'Crédit', debit: deb ? m : 0, credit: deb ? 0 : m, echeance: l.echeance || '', etape: '', mode: '', contrat: l.contrat || '', drf: '', numLettrage: '', numPrelettrage: '', numReleve: '', info1: '', info2: '', info3: '', documents: '', liens: '', epay: '', budget: l.budget || '', ligneBud: '', exerciceBudget: '', d1: l.montant1 || 0, d2: l.montant2 || 0, d3: 0, regr: l.regr || '', ventil: l.ventil || {}, ana: anaSaisie(l.axes), id: k++ });
       });
     });
     return out;
@@ -11880,7 +11955,15 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
   function anaDe(id) {
     var a = {}, fc = (window.LIEN_CC || {}).finCats || []; for (var k = 1; k <= 10; k++) { var f = feuilles('PLAN' + k); if (k === 3 && fc.length) f = f.filter(function (c) { return fc.indexOf(c) < 0 || ['0101', '0102', '0103', '0104', '0105', '0106', '0501', '0502'].indexOf(c) >= 0; }); a['p' + k] = f.length ? f[((Math.imul(Math.floor(id / 2) + k * 31, 2654435761) >>> 0) >>> 8) % f.length] : axeCode(NOMS_AXE[k], Math.floor(id / 2)); } return a;
   }
-  function donnees() { if (!DEMO) DEMO = demo(); DEMO.forEach(function (l) { l.ana = anaDe(l.id); }); var rem = window.ECRITURES_REMPLACEES || []; return saisies().concat(rem.length ? DEMO.filter(function (l) { return rem.indexOf(l.journal + '|' + l.piece + '|' + l.date) < 0; }) : DEMO); }
+  function regrouper(L) {
+    var g = window.REGROUPEMENT && window.REGROUPEMENT(), E = g ? g.elements : [], vus = {};
+    L.forEach(function (l) {
+      var k = l.journal + '|' + l.piece + '|' + l.date;
+      if (vus[k] === undefined) { var fin = String((l.ana || {}).p3 || ''), el = E.filter(function (x) { return fin.indexOf(x.code) === 0; })[0] || E[0]; vus[k] = el ? el.code : ''; }
+      l.regr = vus[k];
+    });
+  }
+  function donnees() { if (!DEMO) DEMO = demo(); DEMO.forEach(function (l) { l.ana = anaDe(l.id); }); regrouper(DEMO); var rem = window.ECRITURES_REMPLACEES || []; return saisies().concat(rem.length ? DEMO.filter(function (l) { return rem.indexOf(l.journal + '|' + l.piece + '|' + l.date) < 0; }) : DEMO); }
 
   // ---------- listes à cases à cocher ----------
   var MSS = {};
@@ -28875,13 +28958,13 @@ cs.forEach(function(c){c.addEventListener("change",function(){o[c.getAttribute("
     var rows = L.map(function (l) {
       if (l[0] === 'A' || l[0] === 'B' || l[0] === 'C') return '<tr><td colspan="4" style="' + td + 'font-style:italic;font-weight:700;font-size:12px">' + l[1] + '</td></tr>';
       var bold = l[4] ? 'font-weight:700;' : '';
-      return '<tr><td style="' + td + 'text-align:center;color:' + (l[0] === 30 || l[0] === 60 || l[0] === 90 ? '#e11d48' : '#18244F') + ';font-weight:700;height:19px">' + l[0] + '</td><td style="' + td + 'color:#18244F;' + bold + '">' + l[1] + '</td><td style="' + td + 'font-size:12px;' + bold + '">' + l[2] + '</td><td style="' + td + 'text-align:right;' + bold + '">' + l[3] + '</td></tr>';
+      return '<tr><td style="' + td + 'text-align:center;color:' + (l[0] === 30 || l[0] === 60 || l[0] === 90 ? '#e11d48' : '#18244F') + ';font-weight:700;height:19px">' + l[0] + '</td><td style="' + td + 'color:#18244F;' + bold + '">' + l[1] + '</td><td style="' + td + 'font-size:12px;' + bold + '">' + l[2] + '</td><td style="' + td + 'text-align:right;white-space:nowrap;' + bold + '">' + l[3] + '</td></tr>';
     }).join('');
-    var t2 = function (a, c, d, e, f) { return '<tr><td style="' + td + f + '">' + a + '</td><td style="' + td + 'text-align:right;' + f + '">' + c + '</td><td style="' + td + 'text-align:right;' + f + '">' + d + '</td><td style="' + td + 'text-align:right;' + f + '">' + e + '</td></tr>'; };
-    return '<div style="font:10px Arial;color:#222;width:1000px"><div style="background:#D6D9E0;padding:14px 12px 10px"><h2 style="text-align:center;font-size:16px;color:#243569;margin:20px 0 24px">Formulaire de déclaration taxe sur marchés publics (TMP)</h2><p style="margin:6px 0"><b>NIF :</b> ' + (window.__nifDecl || '') + '</p><p style="margin:12px 0"><b>Raison sociale :</b> <span style="color:#18244F">Version partenaire SOFTWELL</span></p><p style="margin:12px 0;display:flex;justify-content:space-between"><span style="color:#18244F"><b>Période du</b> &nbsp; ' + fmtD(crit.du) + ' <b>au</b> ' + fmtD(crit.au) + '</span><span style="margin-right:240px;color:#18244F"><b>Monnaie :</b> MGA</span></p></div><div style="text-align:right;padding:8px 12px;font-size:12px">Page 1/1</div>' +
-      '<table style="border-collapse:collapse;width:830px;margin:0 0 20px"><tr><th style="' + td + '">Ligne</th><th style="' + td + '">Libellé</th><th style="' + td + 'width:170px">Calcul</th><th style="' + td + 'width:170px">Montant</th></tr>' + rows + '</table>' +
-      '<table style="border-collapse:collapse;width:690px;margin:32px 0 0 392px"><tr><th style="' + td + '">Type</th><th style="' + td + '">Montant dû</th><th style="' + td + '">Montant Payé</th><th style="' + td + '">Reste à payer</th></tr>' + t2('Principal', nf2(tot), nf2(tot), '', 'color:#18244F;') + t2('Pénalité si retard', '', '', '', 'color:#18244F;') + t2('Intérêt 1% par mois de retard', '', '', '', 'color:#18244F;') + t2('&nbsp;', '', '', '', '') + t2('Total dû pour la période', nf2(tot), nf2(tot), '', 'font-weight:700;color:#18244F;') + '</table>' +
-      '<p style="margin:32px 0 0 392px;line-height:2;color:#18244F">Date :<br>Nom et titre :<br>Signature :</p></div>';
+    var t2 = function (a, c, d, e, f) { return '<tr><td style="' + td + f + '">' + a + '</td><td style="' + td + 'text-align:right;white-space:nowrap;' + f + '">' + c + '</td><td style="' + td + 'text-align:right;white-space:nowrap;' + f + '">' + d + '</td><td style="' + td + 'text-align:right;white-space:nowrap;' + f + '">' + e + '</td></tr>'; };
+    return '<div style="font:10px Arial;color:#222"><div style="background:#D6D9E0;padding:14px 12px 10px"><h2 style="text-align:center;font-size:16px;color:#243569;margin:20px 0 24px">Formulaire de déclaration taxe sur marchés publics (TMP)</h2><p style="margin:6px 0"><b>NIF :</b> ' + (window.__nifDecl || '') + '</p><p style="margin:12px 0"><b>Raison sociale :</b> <span style="color:#18244F">Version partenaire SOFTWELL</span></p><p style="margin:12px 0;display:flex;justify-content:space-between"><span style="color:#18244F"><b>Période du</b> &nbsp; ' + fmtD(crit.du) + ' <b>au</b> ' + fmtD(crit.au) + '</span><span style="margin-right:40px;color:#18244F"><b>Monnaie :</b> MGA</span></p></div><div style="text-align:right;padding:8px 12px;font-size:12px">Page 1/1</div>' +
+      '<table style="border-collapse:collapse;width:100%;margin:0 0 20px"><tr><th style="' + td + 'width:48px">Ligne</th><th style="' + td + '">Libellé</th><th style="' + td + 'width:150px">Calcul</th><th style="' + td + 'width:120px">Montant</th></tr>' + rows + '</table>' +
+      '<div style="margin:32px 0 0 32%"><table style="border-collapse:collapse;width:100%"><tr><th style="' + td + '">Type</th><th style="' + td + '">Montant dû</th><th style="' + td + '">Montant Payé</th><th style="' + td + '">Reste à payer</th></tr>' + t2('Principal', nf2(tot), nf2(tot), '', 'color:#18244F;') + t2('Pénalité si retard', '', '', '', 'color:#18244F;') + t2('Intérêt 1% par mois de retard', '', '', '', 'color:#18244F;') + t2('&nbsp;', '', '', '', '') + t2('Total dû pour la période', nf2(tot), nf2(tot), '', 'font-weight:700;color:#18244F;') + '</table>' +
+      '<p style="margin:32px 0 0;line-height:2;color:#18244F">Date :<br>Nom et titre :<br>Signature :</p></div></div>';
   }
   // ----- Annexes « Droit de communication » : impression / export conformes au modèle d'état (colonnes et totaux du canevas DGI) -----
   function codeModele() { var m = models().filter(function (x) { return x.nom === model; })[0]; return m ? m.code : ''; }
@@ -33187,7 +33270,8 @@ window.ECRITURES_REF = {
     $('.entry-page-header p').textContent = journal.value.code + ' - ' + journal.value.label + ' · ' +
       (dp.value ? 'programme ' + dp.value.code + ' — ' + dp.value.libelle : 'exercice ' + exercice.value.code);
   }
-  exercice.onChange = journal.onChange = site.onChange = majEntete;
+  exercice.onChange = journal.onChange = majEntete;
+  site.onChange = function () { majEntete(); window.dispatchEvent(new Event('ecritures-site-changed')); };   // le cours proposé peut dépendre du site
   ['input', 'change'].forEach(function (e) { dateEcriture.addEventListener(e, majEntete); });   // numéro proposé : année et mois de la date de l'écriture
   dp.onChange = function () { invalide(dateEcriture, false); majEntete(); };
   // Le module DP a pu être désactivé ou les DP modifiés depuis leur écran
@@ -33785,10 +33869,15 @@ window.ECRITURES_REF = {
       if (kc.length) { notify('Contrat : débit et crédit non équilibrés pour ' + kc.map(function (x) { return x.code + ' (écart ' + fmt(Math.abs(x.s)) + ')'; }).join(', ') + '. Rattachez aussi la contrepartie au contrat.', true); return; }
       var pjE = paramJournal(journal.value.code);
       if (pjE && !pjE.auto && !pieceSaisie()) { notify('Ce journal est en numérotation manuelle : saisissez le numéro de pièce.', true); ctrl('piece').focus(); return; }
+      if (modifPiece) {   // en-tête modifiable pendant la correction : la date doit rester dans une période ouverte et le numéro ne pas reprendre celui d'une autre pièce du journal
+        if (!entetePret()) return;
+        var jc = journal.value.code, pc0 = pieceCourante();
+        if ((window.ECRITURES_PIECES || []).some(function (x) { return x.journal === jc && x.piece === pc0 && !(x.journal === modifPiece.journal && x.piece === modifPiece.piece && x.date === modifPiece.date); })) { notify('La pièce ' + pc0 + ' existe déjà dans le journal ' + jc + ' : choisissez un autre numéro.', true); ctrl('piece').focus(); return; }
+      }
       var Z0 = window.CIRCUIT_ZERO, uc = window.UTILISATEUR_COURANT || 'admin';
       // étape zéro : les écritures saisies par les utilisateurs nommés dans Paramètre Circuit sont en statut Brouillon ; les autres utilisateurs saisissent normalement (statut Validé), sans erreur
       var statutPiece = (Z0 && Z0.actif) ? (Z0.createurs.indexOf(uc) >= 0 ? 'Brouillon' : 'Validé') : '';
-      var manuelle = !!pieceSaisie(), p = pieceCourante(), n = lignes.length;
+      var manuelle = !!pieceSaisie() && pieceSaisie() !== piece(), p = pieceCourante(), n = lignes.length;   // reprendre le numéro proposé fait avancer le compteur du journal
       if (!manuelle) { if (pjE) { if (window.JOURNAUX_AVANCER) window.JOURNAUX_AVANCER(pjE, ctxNum()); else pjE.dernier = (+pjE.dernier || 0) + 1; window.dispatchEvent(new Event('journaux-changed')); } else compteurs[journal.value.code] = (compteurs[journal.value.code] || 0) + 1; }
       ctrl('piece').value = '';
       lignes.forEach(function (l) { if (l.apure && window.ECRITURES_APURER) window.ECRITURES_APURER(l.apure, l.montant); });   // règlements : les factures apurées sont mises à jour
@@ -33805,6 +33894,7 @@ window.ECRITURES_REF = {
       // Les tiers mouvementés deviennent « Utilisés » dans le référentiel
       lignes.forEach(function (l) { if (l.tiers && window.SoftTiers && !PREF) window.SoftTiers.marquerUtilise(l.tiers.code); if (l.tiers && window.TIERS_MARQUER) window.TIERS_MARQUER(l.tiers.collectif, l.tiers.code); });
       lignes = []; selection = -1; edition = -1; tresoMode = '';
+      finCorrection();
       ecrireLigne(null);
       majEntete();
       render();
@@ -33899,6 +33989,12 @@ window.ECRITURES_REF = {
   };
   window.__ecEntete.eclater = function (b) { return eclater(b); };   // éclatement automatique d'une ligne selon le(s) type(s) de taxe (utilisé aussi pour contrôle)
   window.__ecEntete.journalCourant = function () { return journal.value ? journal.value.code : ''; };
+  window.__ecEntete.siteCourant = function () { return site.value ? site.value.code : ''; };
+  // numéro proposé pour un journal et une date (vide : journal en numérotation manuelle)
+  window.__ecEntete.pieceProposee = function (code, date) {
+    var pj = paramJournal(code); if (pj && window.JOURNAUX_PROCHAIN) return pj.auto ? window.JOURNAUX_PROCHAIN(pj, { site: site.value ? site.value.code : '', date: date }) : '';
+    return (/^\d/.test(code) ? code : code.slice(0, 2)).toUpperCase() + String((compteurs[code] || 0) + 1).padStart(4, '0');
+  };
   window.__ecEntete.setJournal = function (code) { var it = REF.journaux.filter(function (j) { return j.code === code; })[0]; if (it && (!journal.value || journal.value.code !== code)) { journal.set(it); } };
   window.__ecEntete.ajouterLignes = function (L, msg) {
     var vides = $$('[data-info]', corpsInfos).map(function () { return ''; });
@@ -33920,9 +34016,13 @@ window.ECRITURES_REF = {
       A.rouvrirEntete(false);
       var jr = REF.journaux.filter(function (j) { return j.code === l0.journal; })[0] || REF.journaux.filter(function (j) { return j.code.replace(/^[0-9]+/, '').indexOf(l0.journal) === 0; })[0];   // les journaux de la liste (ACHA, VENT, BANQ, CA…) sont rapprochés des journaux de la saisie
       if (jr && A.setJournal) A.setJournal(jr.code);
+      if (!avantCorrection) avantCorrection = { exercice: exercice.value, site: site.value };
+      var exo = REF.exercices.filter(function (e) { return l0.date >= e.debut && l0.date <= e.fin; })[0];   // les exercices clôturés ne sont pas proposés
+      if (exo) { exercice.set(exo, true); majEntete(); }
+      var centre = REF.sites.filter(function (x) { return x.code === l0.siteCode; })[0]; if (centre) site.set(centre);
       poser(ctrl('datePiece'), l0.datePiece || l0.date); poser(ctrl('dateEcriture'), l0.date); poser(ctrl('facture'), l0.facture || ''); poser(ctrl('reference'), l0.reference || ''); poser(ctrl('piece'), String(l0.piece || '').toUpperCase());
       window.__ecSansTreso = true; var ouvert = A.ouvrirLignes(); window.__ecSansTreso = false;
-      if (!ouvert) { notify('La date comptable ' + l0.date + ' est hors de l’exercice ou de la période ouverte : la pièce ne peut pas être corrigée.', true); return false; }
+      if (!ouvert) { modifPiece = null; finCorrection(); majCorrection(); notify('La date comptable ' + l0.date + ' est hors de l’exercice ou de la période ouverte : la pièce ne peut pas être corrigée.', true); return false; }
       var CT = REF.contrats || [], arr = function (v) { return Math.round((+v || 0) * 100) / 100; };
       A.ajouterLignes(L.map(function (x) {
         var cp = REF.comptes.filter(function (c) { return c.code === x.compte; })[0] || { code: x.compte, label: '' }, ti = x.tiers ? (window.TIERS_PLAN || []).filter(function (t) { return t.code === x.tiers; })[0] : null, ct = x.contrat ? CT.filter(function (c) { return c.code === x.contrat; })[0] : null, ax = {};
@@ -33940,7 +34040,7 @@ window.ECRITURES_REF = {
   // « Annuler » en bas de page : abandon de la pièce en cours
   btnAnnulerPiece.addEventListener('click', function () {
     if (lignes.length && !window.confirm('Tout réinitialiser : abandonner la pièce ' + pieceCourante() + ' et ses ' + lignes.length + ' ligne(s), et vider l’en-tête ?')) return;
-    lignes = []; selection = -1; edition = -1; tresoMode = ''; modifPiece = null;
+    lignes = []; selection = -1; edition = -1; tresoMode = ''; modifPiece = null; finCorrection();
     ecrireLigne(null);
     dateEcriture.value = ''; ctrl('datePiece').value = ''; ctrl('facture').value = ''; ctrl('reference').value = ''; ctrl('piece').value = '';
     verrouiller(false);
@@ -33985,10 +34085,21 @@ window.ECRITURES_REF = {
     else if (mois) ajouter('période', 'sur la période ' + String(p.date).slice(5, 7) + '/' + an + ' clôturée');
     return out;
   }
-  var noteCorrection = null;
+  var avantCorrection = null;   // exercice et centre de saisie en place avant la correction
+  function finCorrection() {
+    if (!avantCorrection) return;
+    var ex = REF.exercices.filter(function (e) { return avantCorrection.exercice && e.code === avantCorrection.exercice.code; })[0];
+    if (ex) exercice.set(ex, true);
+    if (avantCorrection.site) site.set(avantCorrection.site, true);
+    var p = periode(); if (dateEcriture.value && (dateEcriture.value < p.debut || dateEcriture.value > p.fin)) { dateEcriture.value = ''; ctrl('datePiece').value = ''; }   // la date de la pièce corrigée ne suit pas la saisie suivante
+    avantCorrection = null; majEntete(); window.dispatchEvent(new Event('ecritures-site-changed'));
+  }
+  var noteCorrection = null, enteteLibre = false;
+  window.__ecEntete.enCorrection = function () { return !!modifPiece; };
   // titre « Correction des écritures », reprises (modèle, SoftDocs, importation, OCR) masquées, bouton « Supprimer la pièce » et motif d'un blocage
   function majCorrection() {
     var mp = modifPiece, on = !!mp, titre = on ? 'Correction des écritures' : 'Saisie d\u2019écritures';
+    if ((on || enteteLibre) && window.__ecEntete.majVerrou) { enteteLibre = on; window.__ecEntete.majVerrou(); majEntete(); }
     [].slice.call(R.querySelectorAll('.entry-import-actions button, .entry-import-actions label')).forEach(function (b) { if (/^(importer|mod[èe]le d|facture)/i.test(b.textContent.trim())) b.hidden = on; });
     [].slice.call(document.querySelectorAll('[data-crumb="ecritures"], [data-crumb="ecritures_ent"]')).forEach(function (c) {
       var A = c.querySelectorAll('a'), a = A[A.length - 1]; if (!a) return; if (a.__t === undefined) a.__t = a.textContent; var v = on ? ' ' + titre + ' ' : a.__t; if (a.textContent !== v) a.textContent = v;
@@ -34010,7 +34121,7 @@ window.ECRITURES_REF = {
     registre(mp).forEach(function (x) { (x.apurements || []).forEach(function (a) { if (window.ECRITURES_APURER) window.ECRITURES_APURER(a.ap, -a.montant); }); });   // les factures réglées par la pièce redeviennent dues
     window.ECRITURES_PIECES = (window.ECRITURES_PIECES || []).filter(function (x) { return (x.journal + '|' + x.piece + '|' + x.date) !== kk; });
     var rem = window.ECRITURES_REMPLACEES = window.ECRITURES_REMPLACEES || []; if (rem.indexOf(kk) < 0) rem.push(kk);
-    lignes = []; selection = -1; edition = -1; tresoMode = ''; modifPiece = null;
+    lignes = []; selection = -1; edition = -1; tresoMode = ''; modifPiece = null; finCorrection();
     ecrireLigne(null);
     dateEcriture.value = ''; ctrl('datePiece').value = ''; ctrl('facture').value = ''; ctrl('reference').value = ''; ctrl('piece').value = '';
     verrouiller(false); render(); majCorrection();
@@ -34130,8 +34241,9 @@ window.ECRITURES_REF = {
   function etat(ouvertLignes) {
     entOuvert = !ouvertLignes;
     fs.disabled = !ouvertLignes; fs.classList.toggle('ec-verrou', !ouvertLignes);
-    bord.classList.toggle('ec-entete-verrou', ouvertLignes);
-    champsEntete().forEach(function (c) { c.disabled = ouvertLignes; });
+    var fige = ouvertLignes && !(window.__ecEntete && window.__ecEntete.enCorrection && window.__ecEntete.enCorrection());   // correction d'une pièce : l'en-tête reste modifiable
+    bord.classList.toggle('ec-entete-verrou', fige);
+    champsEntete().forEach(function (c) { c.disabled = fige; });
     msgAide.textContent = '';
     aide.classList.toggle('ec-aide-ok', ouvertLignes);
   }
@@ -34143,7 +34255,7 @@ window.ECRITURES_REF = {
     return true;
   }
   function rouvrirEntete(focus) { etat(false); window.dispatchEvent(new Event('ecritures-entete-rouvert')); if (focus) { var b = ligne.querySelector('.ec-f-site button'); if (b) b.focus(); } }
-  if (window.__ecEntete) { window.__ecEntete.ouvrirLignes = ouvrirLignes; window.__ecEntete.rouvrirEntete = rouvrirEntete; }
+  if (window.__ecEntete) { window.__ecEntete.ouvrirLignes = ouvrirLignes; window.__ecEntete.rouvrirEntete = rouvrirEntete; window.__ecEntete.majVerrou = function () { etat(!entOuvert); }; }
   var pc = c('piece');
   if (pc) pc.addEventListener('keydown', function (e) { if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !entFerme()) { e.preventDefault(); ouvrirLignes(); } });
   function entFerme() { return !entOuvert; }
@@ -34168,19 +34280,28 @@ window.ECRITURES_REF = {
   // cours proposés par Gestion des cours › Saisie : pour chaque monnaie de reporting, dernier cours en vigueur à la date comptable de l'écriture
   function isoDate() { var d = c('dateEcriture'); return d && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d.value) ? d.value : ''; }
   function fr(d) { return d ? d.split('-').reverse().join('/') : ''; }
-  function coursDe(code, d) { var r = null; (window.COURS || []).forEach(function (x) { if (x.devise === code && x.date <= d && (!r || x.date > r.date)) r = x; }); return r; }
-  function proposerCours() {
-    var m = MON(), d = isoDate();
-    [[k1, m.m2], [k2, m.m3]].forEach(function (p) {
+  function regrLigne() { var s = c('regroupement'); return s ? s.value : ''; }
+  function contexteCours() { var A = window.__ecEntete; return { site: A && A.siteCourant ? A.siteCourant() : '', regr: regrLigne() }; }
+  function coursDe(code, d) { return window.COURS_API && window.COURS_API.pour ? window.COURS_API.pour(code, d, contexteCours()) : null; }
+  var regrCours = '';   // élément de regroupement pour lequel les cours affichés ont été proposés
+  function proposerCours() { poserCours(); converti(); }
+  // gestion des cours par regroupement : le cours suit le regroupement de la ligne, y compris quand la ligne est rechargée sans changement du champ
+  function suivreRegroupement() { if ((window.ENTITE_OPTIONS || {}).gestionCours === 'regroupement' && regrLigne() !== regrCours) poserCours(); }
+  function poserCours() {
+    var m = MON(), d = isoDate(), mode = (window.ENTITE_OPTIONS || {}).gestionCours; regrCours = regrLigne();
+    [[k1, m.m2, w1], [k2, m.m3, w2]].forEach(function (p) {
       var i = p[0], code = p[1]; if (!i) return;
       if (!code) { i.value = ''; return; }
       if (!d) { i.value = ''; i.placeholder = 'Date comptable requise'; i.title = 'Le cours ' + code + ' est proposé à la date comptable de l’écriture'; return; }
-      var r = coursDe(code, d);
+      var r = coursDe(code, d), ctx = contexteCours();
+      // origine du cours, visible dans le libellé : celui du site, du regroupement ou, à défaut, le cours journalier
+      var parMode = mode === 'site' || mode === 'regroupement', origine = !r || !parMode ? '' : r.origine === 'site' ? ' · site ' + r.code : r.origine === 'regr' ? ' · regr. ' + r.code : ' · journalier';
+      var motif = r && parMode && !r.origine ? (mode === 'site' ? ' (aucun cours pour le site ' + ctx.site + ' : cours journalier)' : ctx.regr ? ' (aucun cours pour le regroupement ' + ctx.regr + ' : cours journalier)' : ' (cours journalier : choisissez le regroupement de la ligne)') : origine;
+      lab(p[2], 'Cours Rap. ' + code + origine, true);
       i.value = r && r.parite > 0 ? String(r.parite).replace('.', ',') : '';
       i.placeholder = r ? '' : 'Aucun cours au ' + fr(d);
-      i.title = r ? 'Cours ' + code + ' du ' + fr(r.date) + ' (Gestion des cours › Saisie) : 1 ' + code + ' = ' + String(r.parite).replace('.', ',') + ' ' + m.m1 : 'Aucun cours ' + code + ' à la date du ' + fr(d) + ' : saisissez-le dans Gestion des cours › Saisie';
+      i.title = r ? 'Cours ' + code + ' du ' + fr(r.date) + motif + ' (Gestion des cours › Saisie) : 1 ' + code + ' = ' + String(r.parite).replace('.', ',') + ' ' + m.m1 : 'Aucun cours ' + code + ' à la date du ' + fr(d) + ' : saisissez-le dans Gestion des cours › Saisie';
     });
-    converti();
   }
   // saisie dans la devise du journal (journal géré en devise) : les autres montants se calculent
   var baseCle = 'm1';
@@ -34199,7 +34320,9 @@ window.ECRITURES_REF = {
     var F = champs(), T = taux();
     ['m1', 'm2', 'm3'].forEach(function (k) { var i = F[k]; if (!i) return; i.readOnly = k !== baseCle && T[k] > 0 && T[baseCle] > 0; i.classList.toggle('ec-calc', i.readOnly); });
   }
-  [['m1', mL], ['m2', mD], ['m3', mD3]].forEach(function (p) { if (p[1]) p[1].addEventListener('input', function () { if (p[0] === baseCle) converti(p[0]); }); });
+  [['m1', mL], ['m2', mD], ['m3', mD3]].forEach(function (p) { if (p[1]) p[1].addEventListener('input', function () { if (p[0] === baseCle) { suivreRegroupement(); converti(p[0]); } }); });
+  if (rw) rw.querySelector('select').addEventListener('change', function () { if ((window.ENTITE_OPTIONS || {}).gestionCours === 'regroupement') proposerCours(); });
+  window.addEventListener('ecritures-site-changed', proposerCours);
   [k1, k2].forEach(function (i) { if (i) i.addEventListener('input', function () { converti(); }); });
   var dt = c('dateEcriture'); if (dt) { dt.addEventListener('change', proposerCours); dt.addEventListener('input', proposerCours); dt.addEventListener('blur', proposerCours); }
   // journal géré en devise (Paramétrages › Saisie des plans › Journaux) : la saisie se fait dans la devise du journal
@@ -34956,7 +35079,7 @@ window.ECRITURES_REF = {
   function compteDe(code) { var l = (window.ECRITURES_REF && window.ECRITURES_REF.comptes) || [], x = l.filter(function (r) { return r.code === code; })[0]; return x ? { code: x.code, label: x.label, collectif: !!x.collectif } : { code: code, label: '' }; }
   function journalOk(code) { var J = (window.ECRITURES_REF && window.ECRITURES_REF.journaux) || []; return J.filter(function (j) { return j.code === code; })[0] ? code : ((window.__ecEntete && window.__ecEntete.journalCourant && window.__ecEntete.journalCourant()) || (J[0] || {}).code || ''); }
   function monnaies() { return (window.ENTITE_MONNAIES && window.ENTITE_MONNAIES()) || { m1: 'MGA', m2: 'USD', m3: '' }; }
-  function cours(dev, date) { return dev && window.COURS_API && window.COURS_API.taux ? (window.COURS_API.taux(dev, date) || 0) : 0; }
+  function cours(dev, date, regr) { var A = window.__ecEntete; return dev && window.COURS_API && window.COURS_API.taux ? (window.COURS_API.taux(dev, date, { site: A && A.siteCourant ? A.siteCourant() : '', regr: regr || '' }) || 0) : 0; }
 
   var AXNOM = ['ACTIVITE', 'POSTE BUDGETAIRE', 'FINANCEMENT', 'GEOGRAPHIQUE', 'NATURE', 'CATEGORIE DE DEPENSE', 'Plan 7', 'Plan 8', 'Plan 9', 'Plan 10'];
   function r2(v) { return Math.round(v * 100) / 100; }
@@ -34979,30 +35102,37 @@ window.ECRITURES_REF = {
     var dEcr = (c('dateEcriture') && c('dateEcriture').value) || aujourdhui(), dPie = (c('datePiece') && c('datePiece').value) || dEcr, G = regrInfo();
     w.b.innerHTML = '<div class="fo-fl"><label class="w">Modèle<select class="fo-in" data-mo="modele"><option value="">— Sélectionner un modèle —</option>' + M.map(function (m) { return '<option value="' + esc(m.code) + '">' + esc(m.code + ' — ' + m.libelle) + '</option>'; }).join('') + '</select></label>' +
       '<label class="w">Journal<select class="fo-in" data-mo="journal" disabled><option value="">—</option></select></label>' +
-      '<label>Date comptable<input class="fo-in" type="date" data-mo="date" value="' + esc(dEcr) + '"></label><label>Date pièce<input class="fo-in" type="date" data-mo="datep" value="' + esc(dPie) + '"></label>' +
-      '<label>Numéro de pièce<input class="fo-in" data-mo="piece" readonly placeholder="Proposé par la saisie" style="background:#E9EBF0"></label><label data-mo-tiers hidden>Tiers<select class="fo-in" data-mo="tiers"></select></label>' +
+      '<label><span>Date comptable <b style="color:#C0182B">*</b></span><input class="fo-in" type="date" data-mo="date" value="' + esc(dEcr) + '"></label><label><span>Date pièce <b style="color:#C0182B">*</b></span><input class="fo-in" type="date" data-mo="datep" value="' + esc(dPie) + '"></label>' +
+      '<label><span>Numéro de pièce <b style="color:#C0182B">*</b></span><input class="fo-in" data-mo="piece" maxlength="20" autocomplete="off" placeholder="Choisissez d’abord le modèle"></label><label data-mo-tiers hidden>Tiers<select class="fo-in" data-mo="tiers"></select></label>' +
       '<label>Contrat<select class="fo-in" data-mo="contrat" data-combo data-combo-cols="Code|Libellé">' + opt(contratsListe(), '', 'Sélectionner un contrat') + '</select></label>' +
       (G && G.elements ? '<label><span>Regroupement <b style="color:#C0182B">*</b></span><select class="fo-in" data-mo="regr" data-combo data-combo-cols="Code|Libellé">' + opt(G.elements.map(function (e) { return [String(e.code), e.code + ' — ' + (e.libelle || '')]; }), '', 'Sélectionner un élément') + '</select></label>' : '') +
-      '<label class="w">Libellé au débit<input class="fo-in" data-mo="libD"></label><label class="w">Libellé au crédit<input class="fo-in" data-mo="libC"></label>' +
-      '<label>Montant en <b>' + esc(mn.m1) + '</b><input class="fo-in r" data-mo="m1" inputmode="decimal" placeholder="0,00"></label>' +
+      '<label class="w"><span>Libellé au débit <b style="color:#C0182B">*</b></span><input class="fo-in" data-mo="libD"></label><label class="w"><span>Libellé au crédit <b style="color:#C0182B">*</b></span><input class="fo-in" data-mo="libC"></label>' +
+      '<label><span>Montant en <b>' + esc(mn.m1) + '</b> <b style="color:#C0182B">*</b></span><input class="fo-in r" data-mo="m1" inputmode="decimal" placeholder="0,00"></label>' +
       (mn.m2 ? '<label>Cours Rap. <b>' + esc(mn.m2) + '</b><input class="fo-in r" data-mo="k2" inputmode="decimal"></label><label>Montant Rap. <b>' + esc(mn.m2) + '</b><input class="fo-in r" data-mo="m2" readonly style="background:#E9EBF0"></label>' : '') +
       (mn.m3 ? '<label>Cours Rap. <b>' + esc(mn.m3) + '</b><input class="fo-in r" data-mo="k3" inputmode="decimal"></label><label>Montant Rap. <b>' + esc(mn.m3) + '</b><input class="fo-in r" data-mo="m3" readonly style="background:#E9EBF0"></label>' : '') + '</div>' +
       '<div class="fo-sec">Aperçu des imputations comptables et analytiques <span style="font-weight:400;text-transform:none;letter-spacing:0;color:#5B606D">(modifiable)</span></div><div data-mo-sch style="font-size:12.5px;color:#5B606D;overflow:auto">Sélectionnez un modèle.</div><div data-mo-tot style="margin:8px 0 0;font-size:12.5px"></div><div data-mo-er class="fo-ko"></div>';
     w.f.innerHTML = '<button type="button" data-fo-x>Annuler</button><button type="button" class="p" data-mo-ok disabled><i class="ti ti-pencil"></i> Préremplir la saisie</button>';
     var Q = function (s) { return w.b.querySelector(s); }, F = function (k) { return Q('[data-mo="' + k + '"]'); }, cur = null, rows = [], AX = axesActifs();
-    var st = document.createElement('style'); st.textContent = '.mo-t input,.mo-t select{width:100%;min-width:90px;box-sizing:border-box;height:32px;border:1px solid #D6D9E0;border-radius:6px;padding:0 6px;font:inherit;font-size:12px;background:#fff}.mo-t input.r{text-align:right;min-width:100px}.mo-t td{padding:4px 4px;vertical-align:middle}.mo-t input.bad,.mo-t select.bad{border-color:#C0182B}.mo-t .na{color:#5B606D;text-align:center}'; w.b.appendChild(st);
+    var st = document.createElement('style'); st.textContent = '.mo-t input,.mo-t select{width:100%;min-width:90px;box-sizing:border-box;height:32px;border:1px solid #D6D9E0;border-radius:6px;padding:0 6px;font:inherit;font-size:12px;background:#fff}.mo-t input.r{text-align:right;min-width:100px}.mo-t td{padding:4px 4px;vertical-align:middle}.mo-t input.bad,.mo-t select.bad{border-color:#C0182B}.mo-t .na{color:#5B606D;text-align:center}[data-mo-tiers][hidden]{display:none!important}'; w.b.appendChild(st);
 
     function construire() {
       rows = cur ? lignesModele(cur).map(function (l) {
         var ax = {}; if (l.anaVar === false && l.ana) Object.keys(l.ana).forEach(function (k) { var i = parseInt(String(k).replace(/\D/g, ''), 10); if (i >= 1 && i <= 10 && AXNOM[i - 1]) ax[AXNOM[i - 1]] = l.ana[k]; });
         var sens = l.sens === 'C' || l.sens === 'CREDIT' ? 'CREDIT' : 'DEBIT';
-        return { sens: sens, compte: l.compte, libelle: l.libelle || (sens === 'DEBIT' ? cur.libD : cur.libC) || '', tiers: l.tiersVar ? '' : (l.tiers || ''), tiersVar: !!l.tiersVar, axes: ax, montantVar: l.montantVar !== false, pct: l.pct === '' || l.pct == null ? 100 : +l.pct, fixe: +l.montant || 0, montant: 0, edited: false, contrat: '', regr: '' };
+        var rgm = l.anaVar === false && l.ana && l.ana.regr ? String(l.ana.regr) : '';
+        return { sens: sens, compte: l.compte, tiersFixe: !l.tiersVar && !!l.tiers, regrModele: rgm, libelle: l.libelle || (sens === 'DEBIT' ? cur.libD : cur.libC) || '', tiers: l.tiersVar ? '' : (l.tiers || ''), tiersVar: !!l.tiersVar, axes: ax, montantVar: l.montantVar !== false, pct: l.pct === '' || l.pct == null ? 100 : +l.pct, fixe: +l.montant || 0, montant: 0, edited: false, contrat: '', regr: rgm };
       }) : [];
+      // regroupement de l'en-tête : celui du modèle s'il est unique, sinon celui en cours dans la saisie
+      if (F('regr')) {
+        var fixes = rows.map(function (r) { return r.regrModele; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }), enSaisie = (c('regroupement') || {}).value || '';
+        var v = fixes.length === 1 ? fixes[0] : fixes.length ? '' : enSaisie; F('regr').value = rows.length ? v : ''; if (F('regr').value !== v) F('regr').value = '';
+        var cb = F('regr').__combo; if (cb && cb.maj) cb.maj();   // liste à recherche : affichage à jour
+      }
       appliquerEntete(true); recalc(); schema();
     }
     function appliquerEntete(tout) {
       var ct = F('contrat') ? F('contrat').value : '', rg = F('regr') ? F('regr').value : '', th = F('tiers').value;
-      rows.forEach(function (r) { r.contrat = ct; r.regr = rg; if (r.tiersVar && th && !r.tiersEdit) r.tiers = th; });
+      rows.forEach(function (r) { r.contrat = ct; r.regr = tout ? r.regrModele || rg : rg; if (r.tiersVar && th && !r.tiersEdit) r.tiers = th; });
     }
     function recalc() { var m = num(F('m1').value); rows.forEach(function (r) { if (!r.edited) r.montant = r.montantVar ? r2(m * r.pct / 100) : r.fixe; }); }
     function totaux() {
@@ -35026,7 +35156,7 @@ window.ECRITURES_REF = {
           var cp = compteDe(r.compte), col = !!cp.collectif;
           return '<tr data-i="' + i + '"><td><select data-c="compte">' + optCpt(r.compte) + '</select></td>' +
             '<td><input data-c="libelle" value="' + esc(r.libelle) + '"></td>' +
-            '<td>' + (col ? '<select data-c="tiers">' + opt(tiersListe(r.compte), r.tiers, 'Sélectionner un tiers') + '</select>' : '<div class="na">Non applicable</div>') + '</td>' +
+            '<td>' + (col ? '<select data-c="tiers"' + (r.tiersFixe ? ' disabled title="Tiers fixé par le modèle (« Tiers variable » non coché)"' : '') + '>' + opt(tiersListe(r.compte), r.tiers, 'Sélectionner un tiers') + '</select>' : '<div class="na">Non applicable</div>') + '</td>' +
             AX.map(function (a) { return '<td><select data-c="ax" data-n="' + esc(a.nom) + '">' + opt(((window.ECRITURES_AXES || {})[a.nom] || []).map(function (x) { return [x.code, x.code + ' — ' + x.label]; }), r.axes[a.nom] || '', 'Sélectionner') + '</select></td>'; }).join('') +
             '<td><select data-c="contrat">' + opt(contratsListe(), r.contrat, '—') + '</select></td>' +
             (G2 ? '<td><select data-c="regr">' + opt((G2.elements || []).map(function (e) { return [String(e.code), e.code + ' — ' + (e.libelle || '')]; }), r.regr, '—') + '</select></td>' : '') +
@@ -35042,7 +35172,7 @@ window.ECRITURES_REF = {
     });
     Q('[data-mo-sch]').addEventListener('change', function (e) {
       var tr = e.target.closest('tr[data-i]'); if (!tr) return; var r = rows[+tr.dataset.i], k = e.target.dataset.c, v = e.target.value;
-      if (k === 'compte') { r.compte = v; r.tiers = ''; schema(); }
+      if (k === 'compte') { r.compte = v; r.tiers = ''; r.tiersFixe = false; schema(); }
       else if (k === 'tiers') { r.tiers = v; r.tiersEdit = true; } else if (k === 'ax') { r.axes[e.target.dataset.n] = v; }
       else if (k === 'contrat') { r.contrat = v; totaux(); } else if (k === 'regr') { r.regr = v; }
       else if (k === 'montant') { r.montant = num(v); r.edited = true; e.target.value = r.montant ? fmt(r.montant) : ''; totaux(); }
@@ -35056,21 +35186,36 @@ window.ECRITURES_REF = {
       if (tv) { F('tiers').innerHTML = '<option value="">— Sélectionner —</option>' + tiersListe(tv.compte).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join(''); } else F('tiers').innerHTML = '';
       var mv = cur && lignesModele(cur).every(function (l) { return l.montantVar === false; });
       F('m1').readOnly = !!mv; if (mv) F('m1').value = fmt(lignesModele(cur).filter(function (l) { return l.sens === 'D'; }).reduce(function (a, l) { return a + (+l.montant || 0); }, 0));
-      construire(); majCours();
+      numeroSaisi = false; construire(); majCours(); majNumero();
     });
-    function majCours() { [['k2', mn.m2], ['k3', mn.m3]].forEach(function (x) { if (F(x[0])) { var k = cours(x[1], F('date').value); F(x[0]).value = k ? String(k).replace('.', ',') : ''; } }); conv(); }
+    var numeroSaisi = false;
+    function majNumero() {
+      var champ = F('piece'), jc = cur ? F('journal').value : '';
+      if (!jc) { champ.value = ''; champ.placeholder = 'Choisissez d’abord le modèle'; return; }
+      var p = A && A.pieceProposee ? A.pieceProposee(jc, F('date').value) : '';
+      champ.placeholder = p ? 'Proposé : ' + p : 'Saisie manuelle du n° de pièce';
+      if (!numeroSaisi) champ.value = p;
+    }
+    F('piece').addEventListener('input', function () { numeroSaisi = !!this.value.trim(); });
+    ['input', 'change'].forEach(function (ev) { F('date').addEventListener(ev, majNumero); });
+    function majCours() { [['k2', mn.m2], ['k3', mn.m3]].forEach(function (x) { if (F(x[0])) { var k = cours(x[1], F('date').value, F('regr') ? F('regr').value : ''); F(x[0]).value = k ? String(k).replace('.', ',') : ''; } }); conv(); }
     ['date', 'm1', 'k2', 'k3'].forEach(function (k) { if (F(k)) { F(k).addEventListener('input', k === 'date' ? majCours : conv); F(k).addEventListener('change', k === 'm1' ? function () { F('m1').value = num(F('m1').value) ? fmt(num(F('m1').value)) : ''; conv(); } : (k === 'date' ? majCours : conv)); } });
+    if (F('regr')) F('regr').addEventListener('change', function () { if ((window.ENTITE_OPTIONS || {}).gestionCours === 'regroupement') majCours(); });
     // contrat, regroupement, tiers de l'en-tête : valeurs proposées à toutes les lignes (modifiables ensuite dans l'aperçu)
     ['contrat', 'regr', 'tiers'].forEach(function (k) { if (F(k)) F(k).addEventListener('change', function () { appliquerEntete(); schema(); }); });
     [['libD', 'DEBIT'], ['libC', 'CREDIT']].forEach(function (x) { F(x[0]).addEventListener('input', function () { rows.forEach(function (r) { if (r.sens === x[1]) r.libelle = F(x[0]).value; }); schema(); }); });
     w.f.querySelector('[data-fo-x]').addEventListener('click', O.fermer);
     w.f.querySelector('[data-mo-ok]').addEventListener('click', function () {
-      var er = [], G3 = regrInfo(); if (!F('date').value) er.push('la date comptable');
+      var er = [], G3 = regrInfo(), np = F('piece').value.trim().toUpperCase(), jn = F('journal').value; if (!F('date').value) er.push('la date comptable');
+      if (!F('datep').value) er.push('la date de la pièce'); if (!np) er.push('le numéro de pièce');
+      if (!F('libD').value.trim()) er.push('le libellé au débit'); if (!F('libC').value.trim()) er.push('le libellé au crédit');
+      if (!(num(F('m1').value) > 0)) er.push('le montant en ' + mn.m1);
       rows.forEach(function (r, i) {
         var n = i + 1; if (!r.compte) er.push('le compte de la ligne ' + n); if (!String(r.libelle).trim()) er.push('le libellé de la ligne ' + n);
         if (compteDe(r.compte).collectif && !r.tiers) er.push('le tiers de la ligne ' + n); if (G3 && !r.regr) er.push('le regroupement de la ligne ' + n);
       });
       if (er.length) { Q('[data-mo-er]').textContent = 'Complétez : ' + er.join(', ') + '.'; return; }
+      if ((window.ECRITURES_PIECES || []).some(function (p) { return p.journal === jn && p.piece === np; })) { Q('[data-mo-er]').textContent = 'La pièce ' + np + ' existe déjà dans le journal ' + jn + ' : choisissez un autre numéro.'; return; }
       var t = totaux(); if (t.ec || t.ko.length) { Q('[data-mo-er]').textContent = t.ec ? 'Le débit et le crédit doivent être équilibrés.' : 'Le contrat doit être équilibré (débit = crédit).'; return; }
       if (generer()) O.fermer();
     });
@@ -35079,15 +35224,19 @@ window.ECRITURES_REF = {
       var k2 = F('k2') ? num(F('k2').value) : 0, k3 = F('k3') ? num(F('k3').value) : 0;
       A.rouvrirEntete(false); if (A.setJournal) A.setJournal(F('journal').value);
       function poser(i, v) { if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }
-      poser(c('datePiece'), F('datep').value || F('date').value); poser(c('dateEcriture'), F('date').value);
+      poser(c('datePiece'), F('datep').value); poser(c('dateEcriture'), F('date').value); poser(c('piece'), F('piece').value.trim().toUpperCase());
       window.__ecSansTreso = true; var ouvert = A.ouvrirLignes(); window.__ecSansTreso = false;
       if (!ouvert) { Q('[data-mo-er]').textContent = 'La date comptable est hors de l\'exercice ou de la période ouverte : corrigez-la.'; return false; }
       var CT = (window.ECRITURES_REF && window.ECRITURES_REF.contrats) || [];
+      // gestion par regroupement : une ligne rattachée à un autre élément que celui de l'en-tête prend le cours de cet élément
+      var parRegr = (window.ENTITE_OPTIONS || {}).gestionCours === 'regroupement', regrTete = F('regr') ? F('regr').value : '';
+      function tauxLigne(dev, saisi, r) { return parRegr && r.regr && r.regr !== regrTete ? cours(dev, F('date').value, r.regr) || saisi : saisi; }
       A.ajouterLignes(rows.map(function (r) {
         var cp = compteDe(r.compte), t = r.tiers ? (window.TIERS_PLAN || []).filter(function (x) { return x.code === r.tiers; })[0] : null, ct = r.contrat ? CT.filter(function (x) { return x.code === r.contrat; })[0] : null, ax = {};
         Object.keys(r.axes).forEach(function (n) { if (r.axes[n]) ax[n] = r.axes[n]; });
-        return { compte: cp, tiers: t ? { code: t.code, label: t.nom, collectif: t.compte } : null, contrat: ct ? { code: ct.code, label: ct.label } : null, regr: r.regr || '', libelle: String(r.libelle).trim(), montant: r.montant, sens: r.sens, echeance: '', axes: ax, montant1: k2 > 0 ? r2(r.montant / k2) : 0, montant2: k3 > 0 ? r2(r.montant / k3) : 0 };
+        return { compte: cp, tiers: t ? { code: t.code, label: t.nom, collectif: t.compte } : null, contrat: ct ? { code: ct.code, label: ct.label } : null, regr: r.regr || '', libelle: String(r.libelle).trim(), montant: r.montant, sens: r.sens, echeance: '', axes: ax, montant1: tauxLigne(mn.m2, k2, r) > 0 ? r2(r.montant / tauxLigne(mn.m2, k2, r)) : 0, montant2: tauxLigne(mn.m3, k3, r) > 0 ? r2(r.montant / tauxLigne(mn.m3, k3, r)) : 0 };
       }), 'Saisie préremplie depuis le modèle « ' + cur.code + ' » : vérifiez les lignes, complétez si besoin puis validez la pièce.');
+      if (F('regr') && c('regroupement')) poser(c('regroupement'), F('regr').value);   // le regroupement choisi reste proposé pour les lignes suivantes
       return true;
     }
     majCours();
@@ -35314,7 +35463,7 @@ window.ECRITURES_REF = {
       var P = {}, ordre = [], REFS2 = REF(), api = window.COURS_API;
       L.forEach(function (x) { var d = x.data; if (!P[d.cle]) { P[d.cle] = { journal: d.journal, piece: d.piece, date: d.date, datePiece: d.datePiece, facture: d.facture, reference: d.reference, lignes: [], source: 'import' }; ordre.push(d.cle); }
         var t = d.aux ? REFS2.tiers.filter(function (y) { return y.code === d.aux && y.collectif === d.compte; })[0] : null;
-        function conv(code, saisi) { if (saisi !== null && saisi !== undefined && !isNaN(saisi)) return saisi; var r = code && api ? api.taux(code, d.date) : null; return r > 0 ? Math.round(d.montant / r * 100) / 100 : 0; }
+        function conv(code, saisi) { if (saisi !== null && saisi !== undefined && !isNaN(saisi)) return saisi; var r = code && api ? api.taux(code, d.date, { site: A().siteCourant ? A().siteCourant() : '', regr: d.regr }) : null; return r > 0 ? Math.round(d.montant / r * 100) / 100 : 0; }
         P[d.cle].lignes.push({ compte: d.compte, tiers: d.aux, libelle: d.libelle, sens: d.sens, montant: d.montant, montant1: conv(m.m2, d.m2), montant2: conv(m.m3, d.m3), echeance: d.echeance, regr: d.regr, axes: d.axes });
         if (t && window.TIERS_MARQUER) window.TIERS_MARQUER(t.collectif, t.code); });
       var remplacees = 0;
@@ -35392,9 +35541,10 @@ window.ECRITURES_REF = {
       Rf.tiers.filter(function (t) { return t.collectif === cc.code; }).slice(0, 3).forEach(function (t, k) {
         [0, 1].forEach(function (j) {
           var mt = [1250000, 860000, 430000][(k + j) % 3] * (j ? 1.5 : 1), d = '2026-0' + (8 + j) + '-1' + (k + 2), ref = 'FA-' + (2000 + (++n));
+          var ax = axesDemo(n), rg = String(ax.FINANCEMENT || '05').slice(0, 2);
           pieces().push({ journal: jr, piece: 'DEMO' + ('000' + n).slice(-4), date: d, datePiece: d, facture: ref, reference: '', source: 'demo', lignes: [
-            { compte: cc.code, tiers: t.code, libelle: 'Facture ' + ref + ' ' + t.label, sens: cfg[1], montant: mt, montant1: 0, montant2: 0, echeance: '', regle: 0 },
-            { compte: cfg[2], tiers: '', libelle: 'Facture ' + ref + ' ' + t.label, sens: cfg[1] === 'CREDIT' ? 'DEBIT' : 'CREDIT', montant: mt, montant1: 0, montant2: 0, echeance: '', axes: axesDemo(n) }] });
+            { compte: cc.code, tiers: t.code, libelle: 'Facture ' + ref + ' ' + t.label, sens: cfg[1], montant: mt, montant1: 0, montant2: 0, echeance: '', regle: 0, regr: rg },
+            { compte: cfg[2], tiers: '', libelle: 'Facture ' + ref + ' ' + t.label, sens: cfg[1] === 'CREDIT' ? 'DEBIT' : 'CREDIT', montant: mt, montant1: 0, montant2: 0, echeance: '', axes: ax, regr: rg }] });
         });
       });
     });
